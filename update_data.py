@@ -1,5 +1,6 @@
 """ดึงข้อมูลจริงของแพร่ แล้วเขียนลง data.json (GitHub Actions รันให้ทุก 30 นาที)"""
 import json
+import ssl
 import sys
 import time
 import urllib.request
@@ -11,12 +12,17 @@ AIR4THAI = "https://air4thai.pcd.go.th/services/getNewAQI_JSON.php"
 WEATHER = ("https://api.open-meteo.com/v1/forecast?latitude=18.14&longitude=100.14"
            "&current=temperature_2m,relative_humidity_2m&timezone=Asia%2FBangkok")
 
+# Air4Thai ส่งใบรับรอง SSL มาไม่ครบชุด จึงเติมใบตัวกลางของ Let's Encrypt (YR1-YR3 หมดอายุ ก.ย. 2028)
+SSL = ssl.create_default_context()
+SSL.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
+SSL.load_verify_locations(Path(__file__).with_name("letsencrypt.pem"))
+
 
 def fetch(url):
     for attempt in range(3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=30, context=SSL) as r:
                 return json.load(r)
         except OSError:
             if attempt == 2:

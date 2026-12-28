@@ -7,6 +7,7 @@ Air4Thai + Open-Meteo → GitHub Actions (ทุก 30 นาที) → data.js
 ```
 
 - `update_data.py` ดึงข้อมูลและเขียน `data.json`
+- `letsencrypt.pem` ใบรับรองตัวกลางที่เซิร์ฟเวอร์ Air4Thai ไม่ได้ส่งมา
 - `.github/workflows/update.yml` ตั้งเวลารัน และ commit เมื่อค่าเปลี่ยน
 - รันเอง: แท็บ **Actions** → **Update clock data** → **Run workflow**
 - ดูค่าย้อนหลัง: ประวัติ commit ของ `data.json`
