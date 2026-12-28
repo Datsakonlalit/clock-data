@@ -1,0 +1,30 @@
+name: Update clock data
+
+on:
+  schedule:
+    - cron: "7,37 * * * *" # ทุก 30 นาที (เลี่ยงต้นชั่วโมงที่ GitHub คนใช้เยอะ)
+  workflow_dispatch: # ปุ่มกดรันเอง
+
+permissions:
+  contents: write
+
+concurrency: update-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 update_data.py
+      - name: Commit data.json if it changed
+        run: |
+          git add data.json
+          if git diff --cached --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update data"
+          git push
